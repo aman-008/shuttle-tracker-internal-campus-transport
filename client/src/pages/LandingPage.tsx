@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowRight, BusFront, CircleDot, Clock3, MapPin, MoveUpRight, Route } from 'lucide-react'
 
 const highlights = [
@@ -7,22 +7,22 @@ const highlights = [
   { icon: BusFront, title: 'Find your shuttle', copy: 'See simulated vehicle positions and estimated arrivals.' },
 ]
 
-export default function HomePage() {
+export default function LandingPage() {
   return <main className="landing">
     <header className="landing-nav">
-      <Link href="/" className="wordmark"><span className="wordmark-icon"><Route size={19} /></span> Shuttle<span>Tracker</span></Link>
+      <Link to="/" className="wordmark"><span className="wordmark-icon"><Route size={19} /></span> Shuttle<span>Tracker</span></Link>
       <nav aria-label="Public navigation">
         <a href="#how-it-works">How it works</a>
         <a href="#features">Features</a>
       </nav>
-      <div className="landing-actions"><Link href="/login" className="nav-signin">Sign in</Link><Link href="/register" className="button button--primary button--sm">Get started <ArrowRight size={15} /></Link></div>
+      <div className="landing-actions"><Link to="/login" className="nav-signin">Sign in</Link><Link to="/register" className="button button--primary button--sm">Get started <ArrowRight size={15} /></Link></div>
     </header>
     <section className="landing-hero">
       <div className="hero-copy">
         <div className="eyebrow"><span className="status-dot" /> CAMPUS TRANSIT, CONNECTED</div>
         <h1>Make every<br />campus minute <span>count.</span></h1>
         <p>Find your next shuttle, check arrivals, and move between classes with less waiting and more confidence.</p>
-        <div className="hero-actions"><Link href="/register" className="button button--primary">Get started <ArrowRight size={16} /></Link><Link href="/login" className="button button--ghost">Sign in to your account <MoveUpRight size={15} /></Link></div>
+        <div className="hero-actions"><Link to="/register" className="button button--primary">Get started <ArrowRight size={16} /></Link><Link to="/login" className="button button--ghost">Sign in to your account <MoveUpRight size={15} /></Link></div>
         <div className="hero-trust"><span><CircleDot size={13} /> Built for campus life</span><i /> Student and operations workspaces</div>
       </div>
       <div className="hero-visual" aria-label="Illustration of a shuttle route map">
@@ -54,6 +54,6 @@ export default function HomePage() {
       <div className="features-heading"><div><div className="eyebrow">YOUR CAMPUS, IN MOTION</div><h2>One place for your whole ride.</h2></div><p>Useful transit information for students. Clear operational tools for the people who keep campus moving.</p></div>
       <div className="feature-grid">{highlights.map(({ icon: Icon, title, copy }, index) => <article className="feature-card" key={title}><span className={`feature-icon feature-icon--${index}`}><Icon size={18} /></span><h3>{title}</h3><p>{copy}</p><span className="feature-index">0{index + 1}</span></article>)}</div>
     </section>
-    <footer className="landing-footer"><Link href="/" className="wordmark"><span className="wordmark-icon"><Route size={16} /></span> Shuttle<span>Tracker</span></Link><span>Campus mobility, made clearer.</span><Link href="/login">Access your workspace <ArrowRight size={14} /></Link></footer>
+    <footer className="landing-footer"><Link to="/" className="wordmark"><span className="wordmark-icon"><Route size={16} /></span> Shuttle<span>Tracker</span></Link><span>Campus mobility, made clearer.</span><Link to="/login">Access your workspace <ArrowRight size={14} /></Link></footer>
   </main>
 }

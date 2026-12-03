@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "concurrently -k -n api,web \"node --watch server/index.js\" \"npm run dev --prefix client\"",
-    "start": "concurrently -k -n api,web \"node server/index.js\" \"npm run start --prefix client\"",
+    "start": "node server/index.js",
     "build": "npm run build --prefix client",
     "lint": "npm run lint --prefix client"
   },
@@ -12,8 +12,8 @@
     "@tanstack/react-query": "^5.107.1",
     "axios": "^1.21.1",
     "bcryptjs": "^3.0.2",
-    "dotenv": "^16.6.1",
     "concurrently": "^9.2.5",
+    "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
     "leaflet": "^1.9.4",
@@ -23,7 +23,6 @@
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.5",
     "recharts": "^3.10.1",
-    "socket.io-client": "^4.8.4",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   }

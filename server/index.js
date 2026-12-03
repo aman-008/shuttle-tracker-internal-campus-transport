@@ -6,15 +6,18 @@ import rateLimit from 'express-rate-limit'
 import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
 import { simulatedLocation } from './simulation.js'
+import { serveFrontend } from './static-frontend.js'
 
 dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) })
 
 const app = express()
-const port = Number(process.env.API_PORT ?? 3001)
+const isProduction = process.env.NODE_ENV === 'production'
+const port = Number(isProduction
+  ? process.env.PORT ?? process.env.API_PORT ?? 3001
+  : process.env.API_PORT ?? 3001)
 const mongoUri = process.env.MONGODB_URI
 const sessionTtlDays = Number(process.env.SESSION_TTL_DAYS ?? 30)
 const sessionCookieName = 'shuttle_session'
-const isProduction = process.env.NODE_ENV === 'production'
 
 if (!mongoUri) {
   throw new Error('MONGODB_URI is required. Copy server/.env.example to server/.env and configure your MongoDB connection.')
@@ -731,6 +734,8 @@ app.patch('/api/admin/settings', async (request, response, next) => {
 })
 
 app.get('/api/health', (_request, response) => response.json({ status: 'ok' }))
+
+serveFrontend(app)
 
 app.use((error, request, response, _next) => {
   if (response.headersSent) return

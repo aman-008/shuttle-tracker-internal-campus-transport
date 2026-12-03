@@ -6,14 +6,14 @@ Shuttle Tracker is a college-project demonstration of an internal campus transpo
 
 ## Architecture
 
-- **Frontend:** Next.js App Router, React 19, TypeScript, Axios, Zustand, Leaflet
+- **Frontend:** React 19, Vite, TypeScript, React Router, Axios, Zustand, Leaflet
 - **Backend:** Express 5, Mongoose, bcryptjs
 - **Database:** MongoDB
 - **Authentication:** HttpOnly, SameSite session cookies stored as hashed tokens in MongoDB
 - **Styling:** Responsive CSS dashboard
-- **Deployment:** One Render web service; Next.js proxies `/api/*` to the Express API
+- **Deployment:** One Render web service; Express serves the Vite build and `/api/*`
 
-The frontend polls the API for student data and refreshes live-map data every 15 seconds. The backend calculates sample vehicle positions along configured route stops every 15 seconds.
+The frontend polls the API for student data and refreshes live-map data every 15 seconds. The backend calculates sample vehicle positions along configured route stops every 15 seconds. Vite proxies `/api/*` to Express during local development; in production both are served from the same origin.
 
 ## Features
 
@@ -34,7 +34,7 @@ The demo student account is seeded automatically:
 
 | Role | Email | Password |
 |---|---|---|
-| Student | `student@campus.demo` | `StudentDemo123!` |
+| Student | `student@campus.demo` | Configure through the `DEMO_STUDENT_PASSWORD` secret |
 | Administrator | Configure through `ADMIN_EMAIL` | Configure through `ADMIN_PASSWORD` |
 
 Do not publish real administrator or database passwords. Demo credentials are demonstration values only.
@@ -50,10 +50,10 @@ Requirements: Node.js 24 and a reachable MongoDB database.
    npm ci --prefix client
    ```
 
-2. Create the private server environment file:
+2. If `server/.env` does not already exist, create it without overwriting an existing file:
 
    ```sh
-   cp server/.env.example server/.env
+   cp -n server/.env.example server/.env
    ```
 
 3. Set these values in `server/.env`:
@@ -63,10 +63,12 @@ Requirements: Node.js 24 and a reachable MongoDB database.
    ADMIN_EMAIL=<demo administrator email>
    ADMIN_PASSWORD=<demo administrator password>
    DEMO_STUDENT_EMAIL=student@campus.demo
-   DEMO_STUDENT_PASSWORD=StudentDemo123!
+   DEMO_STUDENT_PASSWORD=<demo student password>
    ```
 
 Use a MongoDB database user with read/write access and a unique administrator password of at least 12 characters.
+
+Use a local or staging database for development. The existing API runs seed/bootstrap upserts on startup; do not start it against production for local checks.
 
 4. Start the application:
 
@@ -74,21 +76,21 @@ Use a MongoDB database user with read/write access and a unique administrator pa
    npm run dev
    ```
 
-5. Open `http://localhost:3000`.
+5. Open `http://localhost:5173`.
 
-Next.js uses port `3000`; the Express API uses port `3001`. The Next.js proxy keeps browser API requests under the same origin.
+Vite uses port `5173`; the Express API uses port `3001` by default. Vite's development proxy keeps browser API requests under the same origin.
 
 ## Validation
 
 ```sh
 npm run build
 npm run lint
-node --test server/simulation.test.js
+node --test server/*.test.js
 ```
 
 ## Deployment
 
-Configure `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional demo account variables as secret environment values. Add the deployment IP to MongoDB Atlas Network Access.
+Configure `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional demo account variables as secret environment values. Render builds the Vite frontend and Express serves it alongside the API. Add the deployment IP to MongoDB Atlas Network Access.
 
 Never place MongoDB credentials or administrator passwords in frontend environment variables or browser storage. Production session cookies require HTTPS.
 

@@ -1,6 +1,4 @@
-'use client'
-
-import Link from 'next/link'
+import { Link } from 'react-router-dom'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowRight, BellRing, Bookmark, BusFront, CalendarDays, Check, Clock3, Flag,
@@ -113,7 +111,7 @@ function Overview({ data }: { data: StudentData }) {
     .slice(0, 5)
 
   return <div className="page-stack">
-    <PageHeader eyebrow={`${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()} · STUDENT WORKSPACE`} title={`Good to see you, ${data.user.name.split(' ')[0]}.`} description="Your campus ride, routes, and service updates in one place." action={<Link className="button button--primary" href="/dashboard/live-map">Open live map <ArrowRight size={15} /></Link>} />
+    <PageHeader eyebrow={`${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()} · STUDENT WORKSPACE`} title={`Good to see you, ${data.user.name.split(' ')[0]}.`} description="Your campus ride, routes, and service updates in one place." action={<Link className="button button--primary" to="/dashboard/live-map">Open live map <ArrowRight size={15} /></Link>} />
     {data.settings?.announcement && <div className="service-banner"><span><BellRing size={17} /></span><div><strong>Campus service notice</strong><p>{data.settings.announcement}</p></div></div>}
     <div className="stats-grid">
       <Stat icon={BusFront} label="Shuttles in service" value={activeVehicles.length} detail={`${data.vehicles.length} vehicles in campus fleet`} />
@@ -122,7 +120,7 @@ function Overview({ data }: { data: StudentData }) {
       <Stat icon={Users} label="Riders aboard" value={activeVehicles.length ? activeVehicles.reduce((total, vehicle) => total + vehicle.occupied, 0) : '—'} detail={activeVehicles.length ? `Across ${activeVehicles.length} active shuttles` : 'No active vehicle occupancy reported'} />
     </div>
     <div className="dashboard-grid">
-      <Card className="map-card"><CardHeading title="Campus in motion" subtitle="Vehicle positions are simulated from the active campus routes." action={<Link className="quiet-link" href="/dashboard/live-map">View full map <ArrowRight size={14} /></Link>} />
+      <Card className="map-card"><CardHeading title="Campus in motion" subtitle="Vehicle positions are simulated from the active campus routes." action={<Link className="quiet-link" to="/dashboard/live-map">View full map <ArrowRight size={14} /></Link>} />
         <MapView routes={data.routes} stops={data.stops} vehicles={activeVehicles} />
         <div className="map-caption"><span><i className="legend-vehicle" /> Shuttle</span><span><i className="legend-stop" /> Stop</span><span className="simulated-caption"><Zap size={13} /> Simulation · not GPS</span></div>
       </Card>
@@ -135,18 +133,18 @@ function Overview({ data }: { data: StudentData }) {
       </Card>
     </div>
     <div className="dashboard-grid dashboard-grid--lower">
-      <Card><CardHeading title="Your next departures" subtitle="Published timetable entries" action={<Link className="quiet-link" href="/dashboard/timetable">Full timetable <ArrowRight size={14} /></Link>} />
+      <Card><CardHeading title="Your next departures" subtitle="Published timetable entries" action={<Link className="quiet-link" to="/dashboard/timetable">Full timetable <ArrowRight size={14} /></Link>} />
         {departures.length ? <div className="departure-list">{departures.map((entry) => <div className="departure-item" key={entry.id}><span className="departure-time">{entry.departureTime}</span><div><strong>{entry.route?.code} · {entry.route?.name}</strong><small>{entry.direction} · {entry.days.join(', ')}</small></div><CalendarDays size={16} /></div>)}</div> : <Empty title="No departures published" copy="The campus timetable does not have scheduled departures yet." />}</Card>
-      <Card><CardHeading title="Service updates" subtitle={`${data.notifications.length} recent announcements`} action={<Link className="quiet-link" href="/dashboard/notifications">All updates <ArrowRight size={14} /></Link>} />
+      <Card><CardHeading title="Service updates" subtitle={`${data.notifications.length} recent announcements`} action={<Link className="quiet-link" to="/dashboard/notifications">All updates <ArrowRight size={14} /></Link>} />
         {data.notifications.slice(0, 3).map((notice) => <article className="notice-row" key={notice._id}><span className={`notice-icon notice-icon--${notice.type}`}><BellRing size={15} /></span><div><strong>{notice.title}</strong><p>{notice.message}</p><small>{formatDate(notice.createdAt)} · {notice.type}</small></div></article>)}
         {!data.notifications.length && <Empty title="All caught up" copy="New campus announcements will appear here." />}
       </Card>
     </div>
-    <Card><CardHeading title="Your saved places" subtitle="Favourites are synced to your student account." action={<Link className="quiet-link" href="/dashboard/favorites">Manage favourites <ArrowRight size={14} /></Link>} />
+    <Card><CardHeading title="Your saved places" subtitle="Favourites are synced to your student account." action={<Link className="quiet-link" to="/dashboard/favorites">Manage favourites <ArrowRight size={14} /></Link>} />
       {data.favorites.stops.length || data.favorites.routes.length ? <div className="favorite-chips">
         {data.favorites.stops.slice(0, 5).map((stop) => <span className="favorite-chip" key={stop.id}><MapPin size={14} />{stop.name}</span>)}
         {data.favorites.routes.slice(0, 4).map((route) => <span className="favorite-chip" key={route.id}><RouteIcon size={14} />{route.code} · {route.name}</span>)}
-      </div> : <Empty title="No favourites saved yet" copy="Save a stop or route to keep it close at hand." action={<Link href="/dashboard/routes" className="button button--secondary button--sm">Explore routes</Link>} />}
+      </div> : <Empty title="No favourites saved yet" copy="Save a stop or route to keep it close at hand." action={<Link to="/dashboard/routes" className="button button--secondary button--sm">Explore routes</Link>} />}
     </Card>
   </div>
 }
@@ -173,7 +171,7 @@ function RoutesPage({ data, onSaveRoute, onSaveStop }: { data: StudentData; onSa
   const selected = routes.find((route) => route.id === selectedId) ?? routes[0]
   const isFavorite = (route: Route) => data.favorites.routes.some((favorite) => favorite.id === route.id)
   return <div className="page-stack">
-    <PageHeader eyebrow="CAMPUS NETWORK" title="Routes & stops." description="Browse the active network and see which stops your shuttle serves." action={<Link href="/dashboard/report" className="button button--secondary"><Flag size={15} /> Report an issue</Link>} />
+    <PageHeader eyebrow="CAMPUS NETWORK" title="Routes & stops." description="Browse the active network and see which stops your shuttle serves." action={<Link to="/dashboard/report" className="button button--secondary"><Flag size={15} /> Report an issue</Link>} />
     <div className="search-toolbar"><div className="search-control"><MapPin size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search routes or stops" /></div><span>{routes.length} {routes.length === 1 ? 'route' : 'routes'}</span></div>
     <div className="route-browser"><div className="route-card-list">
       {routes.map((route) => <button key={route.id} type="button" className={`route-card ${selected?.id === route.id ? 'route-card--selected' : ''}`} onClick={() => setSelectedId(route.id)}>
@@ -228,7 +226,7 @@ function Timetable({ data }: { data: StudentData }) {
 
 function Favorites({ data, onSaveStop, onSaveRoute }: { data: StudentData; onSaveStop: (id: string) => void; onSaveRoute: (id: string) => void }) {
   return <div className="page-stack">
-    <PageHeader eyebrow="YOUR CAMPUS SHORTCUTS" title="Favourites." description="Your saved routes and pickup points, kept together." action={<Link href="/dashboard/routes" className="button button--secondary">Explore routes <ArrowRight size={15} /></Link>} />
+    <PageHeader eyebrow="YOUR CAMPUS SHORTCUTS" title="Favourites." description="Your saved routes and pickup points, kept together." action={<Link to="/dashboard/routes" className="button button--secondary">Explore routes <ArrowRight size={15} /></Link>} />
     <div className="dashboard-grid dashboard-grid--lower">
       <Card><CardHeading title="Saved stops" subtitle={`${data.favorites.stops.length} saved`} />
         {data.favorites.stops.map((stop) => <div className="favorite-row" key={stop.id}><span className="stop-card-icon"><MapPin size={15} /></span><div><strong>{stop.name}</strong><small>{stop.description || stop.code}</small></div><button className="quiet-link" onClick={() => onSaveStop(stop.id)}>Remove</button></div>)}
@@ -296,7 +294,7 @@ function Profile({ data, busy, onSave }: { data: StudentData; busy: boolean; onS
         <div className="form-footer"><span>Changes are saved to your student account.</span><Button variant="primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save preferences'} <Check size={15} /></Button></div>
       </form>
     </Card>
-      <Card className="security-card"><span className="security-icon"><ShieldCheck size={20} /></span><p className="eyebrow">ACCOUNT SECURITY</p><h2>Your session is protected.</h2><p>Shuttle Tracker uses an HttpOnly session cookie. Your session token is not stored in localStorage.</p><div className="security-status"><i /> Signed in as {data.user.role}</div><Link href="/dashboard/report" className="quiet-link">Need help? Contact campus transport <ArrowRight size={14} /></Link></Card>
+      <Card className="security-card"><span className="security-icon"><ShieldCheck size={20} /></span><p className="eyebrow">ACCOUNT SECURITY</p><h2>Your session is protected.</h2><p>Shuttle Tracker uses an HttpOnly session cookie. Your session token is not stored in localStorage.</p><div className="security-status"><i /> Signed in as {data.user.role}</div><Link to="/dashboard/report" className="quiet-link">Need help? Contact campus transport <ArrowRight size={14} /></Link></Card>
     </div>
   </div>
 }

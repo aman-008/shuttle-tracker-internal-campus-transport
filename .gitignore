@@ -1,8 +1,10 @@
 node_modules/
 client/node_modules/
 client/dist/
-client/.next/
-client/out/
 server/.env
 .env
+# Environment files
+**/.env
+**/.env.*
+!**/.env.example
 .DS_Store

@@ -1,8 +1,5 @@
-'use client'
-
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Activity, Bell, BusFront, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp,
   ClipboardList, Flag, LayoutDashboard, LogOut, MapPinned, Menu, Route, Settings2,
@@ -13,7 +10,8 @@ import { initials } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth-store'
 import { Button } from '@/components/ui/button'
 import { StudentPages } from '@/components/student-pages'
-import { AdminPages } from '@/components/admin-pages'
+
+const AdminPages = lazy(() => import('@/components/admin-pages').then((module) => ({ default: module.AdminPages })))
 
 const studentLinks = [
   { slug: 'dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -59,7 +57,7 @@ const pageTitles: Record<string, string> = {
 }
 
 export function Workspace({ path }: { path: string[] }) {
-  const router = useRouter()
+  const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const setUser = useAuthStore((state) => state.setUser)
   const [checkingSession, setCheckingSession] = useState(true)
@@ -98,16 +96,16 @@ export function Workspace({ path }: { path: string[] }) {
     }
     void verify()
     return () => { active = false }
-  }, [router, sessionAttempt, setUser])
+  }, [sessionAttempt, setUser])
 
   useEffect(() => {
     const onExpired = () => {
       setUser(null)
-      router.replace('/login')
+      navigate('/login', { replace: true })
     }
     window.addEventListener('shuttle:session-expired', onExpired)
     return () => window.removeEventListener('shuttle:session-expired', onExpired)
-  }, [router, setUser])
+  }, [navigate, setUser])
 
   useEffect(() => {
     if (!userId) return
@@ -152,20 +150,20 @@ export function Workspace({ path }: { path: string[] }) {
   useEffect(() => {
     if (!user) return
     if (!pathAllowed) {
-      router.replace(`${isAdmin ? '/admin' : '/dashboard'}/dashboard`)
+      navigate(`${isAdmin ? '/admin' : '/dashboard'}/dashboard`, { replace: true })
       return
     }
     if (!data) return
     if (!activeLinks.some((item) => item.slug === page)) {
-      router.replace(`${isAdmin ? '/admin' : '/dashboard'}/dashboard`)
+      navigate(`${isAdmin ? '/admin' : '/dashboard'}/dashboard`, { replace: true })
     }
-  }, [activeLinks, data, isAdmin, page, pathAllowed, router, user])
+  }, [activeLinks, data, isAdmin, navigate, page, pathAllowed, user])
 
   async function logout() {
     try {
       await signOut()
       setUser(null)
-      router.replace('/login')
+      navigate('/login', { replace: true })
     } catch (error) {
       setToast(errorMessage(error, 'Could not sign out.'))
     }
@@ -186,11 +184,11 @@ export function Workspace({ path }: { path: string[] }) {
   return <div className="workspace-shell">
     {mobileOpen && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <aside className={`workspace-sidebar ${mobileOpen ? 'workspace-sidebar--open' : ''}`}>
-      <Link href="/" className="wordmark workspace-wordmark"><span className="wordmark-icon"><Route size={18} /></span> Shuttle<span>Tracker</span></Link>
+      <Link to="/" className="wordmark workspace-wordmark"><span className="wordmark-icon"><Route size={18} /></span> Shuttle<span>Tracker</span></Link>
       <div className="campus-card"><span className="campus-monogram">L</span><span><strong>{campusName}</strong><small>{isAdmin ? 'Operations workspace' : 'Student workspace'}</small></span><ChevronRight size={14} /></div>
       <p className="sidebar-label">WORKSPACE</p>
       <nav className="sidebar-nav" aria-label="Workspace navigation">
-        {nav.map(({ slug, label, icon: Icon, href }) => <Link href={href} key={slug} onClick={() => setMobileOpen(false)} className={`sidebar-link ${activePage === slug ? 'sidebar-link--active' : ''}`} aria-current={activePage === slug ? 'page' : undefined}>
+        {nav.map(({ slug, label, icon: Icon, href }) => <Link to={href} key={slug} onClick={() => setMobileOpen(false)} className={`sidebar-link ${activePage === slug ? 'sidebar-link--active' : ''}`} aria-current={activePage === slug ? 'page' : undefined}>
           <Icon size={17} strokeWidth={1.8} /><span>{label}</span>{slug === 'notifications' && notificationCount > 0 && <span className="sidebar-count">{notificationCount}</span>}
         </Link>)}
       </nav>
@@ -205,12 +203,12 @@ export function Workspace({ path }: { path: string[] }) {
     <main className="workspace-main">
       <header className="workspace-topbar">
         <div className="topbar-leading"><Button className="mobile-nav-button" variant="ghost" size="sm" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19} /></Button><span className="breadcrumb-muted">Campus</span><ChevronRight size={14} /><strong>{title}</strong></div>
-        <div className="topbar-actions"><span className="system-status"><i /> API connected</span><Link href={`${isAdmin ? '/admin' : '/dashboard'}/notifications`} className="topbar-notifications" aria-label={`Notifications, ${notificationCount} updates`}><Bell size={17} />{notificationCount > 0 && <i />}</Link><span className="topbar-divider" /><span className="topbar-user">{user.name}</span><span className="avatar avatar--small">{initials(user.name)}</span></div>
+        <div className="topbar-actions"><span className="system-status"><i /> API connected</span><Link to={`${isAdmin ? '/admin' : '/dashboard'}/notifications`} className="topbar-notifications" aria-label={`Notifications, ${notificationCount} updates`}><Bell size={17} />{notificationCount > 0 && <i />}</Link><span className="topbar-divider" /><span className="topbar-user">{user.name}</span><span className="avatar avatar--small">{initials(user.name)}</span></div>
       </header>
       <div className="workspace-content">
         {loadError && <div className="inline-error" role="alert">{loadError}<Button size="sm" onClick={() => void refreshData()}>Retry</Button></div>}
         {isAdmin
-          ? <AdminPages page={activePage} data={data} onRefresh={refreshData} onNotify={setToast} user={user} />
+          ? <Suspense fallback={<div className="resource-loading" role="status">Loading operations…</div>}><AdminPages page={activePage} data={data} onRefresh={refreshData} onNotify={setToast} user={user} /></Suspense>
           : <StudentPages page={activePage} data={data} onRefresh={refreshData} onNotify={setToast} onUserUpdate={setUser} />}
       </div>
       <footer className="workspace-footer"><span>Shuttle Tracker <i>·</i> {campusName}</span><span><ShieldCheck size={14} /> Secure campus session</span></footer>
