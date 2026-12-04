@@ -7,11 +7,16 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { simulatedLocation } from "./simulation.js";
 import { serveFrontend } from "./static-frontend.js";
+import {
+  createTemporaryAdminResetHandler,
+  isStrongAdminResetSecret,
+} from "./temporary-admin-reset.js";
 
 dotenv.config({ path: fileURLToPath(new URL("./.env", import.meta.url)) });
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
+if (isProduction) app.set("trust proxy", 1);
 const port = Number(isProduction ? process.env.PORT : process.env.API_PORT ?? 3001);
 const mongoUri = process.env.MONGODB_URI;
 const sessionTtlDays = Number(process.env.SESSION_TTL_DAYS ?? 30);
@@ -285,6 +290,13 @@ const authRateLimit = rateLimit({
       "Too many authentication attempts. Please wait a few minutes and try again.",
   },
 });
+const adminResetRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Reset is unavailable." },
+});
 
 function hashToken(token) {
   return createHash("sha256").update(token).digest("hex");
@@ -546,6 +558,39 @@ app.post("/api/auth/login", authRateLimit, async (request, response, next) => {
     return next(error);
   }
 });
+
+if (
+  isProduction &&
+  isStrongAdminResetSecret(
+    process.env.ADMIN_RESET_SECRET,
+    process.env.ADMIN_PASSWORD,
+  )
+) {
+  app.post(
+    "/api/internal/one-time-admin-password-reset",
+    adminResetRateLimit,
+    createTemporaryAdminResetHandler({
+      User,
+      bcryptImpl: bcrypt,
+      connection: mongoose.connection,
+      resetStateCollection: async () => {
+        try {
+          await mongoose.connection.db.createCollection("admin_reset_states");
+        } catch (error) {
+          if (error?.code !== 48) throw error;
+        }
+        return mongoose.connection.collection("admin_reset_states");
+      },
+      getDatabaseName: () => mongoose.connection.name,
+      email: process.env.ADMIN_EMAIL,
+      password: process.env.ADMIN_PASSWORD,
+      resetSecret: process.env.ADMIN_RESET_SECRET,
+      onConsumed: () => {
+        delete process.env.ADMIN_RESET_SECRET;
+      },
+    }),
+  );
+}
 
 app.get("/api/auth/me", authenticate, (request, response) =>
   response.json({ user: publicUser(request.user) }),
